@@ -97,4 +97,4 @@ zola serve
 
 ## License
 
-[MIT](LICENSE)
+MIT
