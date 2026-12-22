@@ -1,0 +1,28 @@
+<div class="entries">
+  {%- for post in posts %}
+  <article class="entry">
+    <h2><a href="{{ post.permalink }}">{{ post.title or post.slug }}</a></h2>
+    {%- if post.description %}
+    <p>{{ post.description }}</p>
+    {%- endif %}
+    {%- if post.date %}
+    <dl>
+      <dt>Date</dt>
+      <dd><time datetime="{{ post.date | date(format='%Y-%m-%d') }}">{{ post.date | date(format=config.extra.twm.date_format) }}</time></dd>
+      {%- set by = post.authors | join(sep=", ") if post.authors else config.author %}
+      {%- if by %}
+      <dt>Author</dt>
+      <dd>{{ by }}</dd>
+      {%- endif %}
+      {%- for kind, terms in post.taxonomies %}
+      <dt>{{ kind | capitalize }}</dt>
+      <dd>{% for term in terms %}<a href="{{ get_taxonomy_url(kind=kind, term=term) }}">{{ term }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+      {%- endfor %}
+      <dt>Reading time</dt>
+      <dd>{{ post.reading_time }} min</dd>
+    </dl>
+    {%- endif %}
+    <p><a class="btn" href="{{ post.permalink }}">Read more<span class="visually-hidden">: {{ post.title or post.slug }}</span></a></p>
+  </article>
+  {%- endfor %}
+</div>

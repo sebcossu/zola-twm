@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+
+{#- The home page lists its pages only if paginate_by is set #}
+{% block content %}
+{%- set posts = paginator.pages if paginator is defined else ([] if section.path == "/" else section.pages) %}
+{%- set total = paginator.total_pages if paginator is defined else posts | length %}
+{%- set first = paginator is undefined or paginator.current_index == 1 %}
+{%- set title = section.title or config.title or config.base_url %}
+<h1 class="titlebar">{{ title }}{% if section.description %} <small>{{ section.description }}</small>{% endif %}</h1>
+{%- if section.content and first %}
+<div class="prose" data-title="{{ title }}">
+  {{ section.content | safe }}
+</div>
+{%- endif %}
+{%- if posts %}
+{%- include "partials/posts.html" %}
+{%- endif %}
+{%- include "partials/pager.html" %}
+<p class="info">
+  <span>"{{ section.relative_path }}" {% if total %}{{ total }} page{{ "" if total == 1 else "s" }}{% else %}{{ section.word_count or 0 }} words{% endif %}</span>
+  {%- if paginator is defined %}
+  <span>{{ paginator.current_index }} of {{ paginator.number_pagers }}</span>
+  {%- elif section.reading_time and not total %}
+  <span>{{ section.reading_time }} min read</span>
+  {%- endif %}
+</p>
+{% endblock content %}

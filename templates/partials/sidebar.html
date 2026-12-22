@@ -1,0 +1,62 @@
+{%- set twm = config.extra.twm %}
+<aside class="sidebar" aria-label="Sidebar">
+  {%- if page is defined and page.extra?.toc and page.toc %}
+  <nav class="win" aria-labelledby="side-toc">
+    <h2 id="side-toc">Contents</h2>
+    <ul>
+      {%- for h in page.toc %}
+      <li><a href="{{ h.permalink }}">{{ h.title }}</a>
+        {%- if h.children %}
+        <ul>
+          {%- for c in h.children %}
+          <li><a href="{{ c.permalink }}">{{ c.title }}</a></li>
+          {%- endfor %}
+        </ul>
+        {%- endif %}
+      </li>
+      {%- endfor %}
+    </ul>
+  </nav>
+  {%- endif %}
+  {%- for box in twm.sidebar %}
+  {%- if box == "search" and config.build_search_index and config.search.index_format == "fuse_json" %}
+  {#- Shown by search.js #}
+  <section class="win" id="search-box" aria-labelledby="side-search" hidden>
+    <h2 id="side-search">Search</h2>
+    <form role="search">
+      <input id="search" type="search" autocomplete="off" aria-labelledby="side-search" aria-controls="search-results" data-index="{{ get_url(path='search_index.' ~ lang ~ '.json') }}">
+    </form>
+    <p id="search-status" role="status"></p>
+    <ul id="search-results"></ul>
+  </section>
+  <script src="{{ get_url(path='twm/search.js', cachebust=true) }}" defer></script>
+  {%- elif box == "recent" and twm.blog %}
+  {%- set blog = get_section(path=twm.blog, allow_missing=true) %}
+  {%- if blog and blog.pages %}
+  <section class="win" aria-labelledby="side-recent">
+    <h2 id="side-recent">Recent posts</h2>
+    <ul>
+      {%- for post in blog.pages[:twm.recent_posts] %}
+      <li><a href="{{ post.permalink }}">{{ post.title or post.slug }}</a></li>
+      {%- endfor %}
+    </ul>
+    <p><a href="{{ blog.permalink }}">All posts...</a></p>
+  </section>
+  {%- endif %}
+  {%- elif box == "taxonomies" %}
+  {%- for tax in config.taxonomies %}
+  {%- set found = get_taxonomy(kind=tax.name, required=false) %}
+  {%- if found and found.items %}
+  <section class="win" aria-labelledby="side-{{ tax.name | slugify }}">
+    <h2 id="side-{{ tax.name | slugify }}">{{ tax.name | capitalize }}</h2>
+    <ul>
+      {%- for term in found.items %}
+      <li><a href="{{ term.permalink }}">{{ term.name }}</a></li>
+      {%- endfor %}
+    </ul>
+  </section>
+  {%- endif %}
+  {%- endfor %}
+  {%- endif %}
+  {%- endfor %}
+</aside>

@@ -1,0 +1,6 @@
+{%- if paginator is defined and paginator.number_pagers > 1 %}
+<nav class="pager" aria-label="Pages">
+  {%- if paginator.previous %}<a class="btn" rel="prev" href="{{ paginator.previous }}">Newer</a>{% else %}<span></span>{% endif %}
+  {%- if paginator.next %}<a class="btn" rel="next" href="{{ paginator.next }}">Older</a>{% else %}<span></span>{% endif %}
+</nav>
+{%- endif %}

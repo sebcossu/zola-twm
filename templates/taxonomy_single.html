@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+
+{% block content %}
+{%- set posts = paginator.pages if paginator is defined else term.pages %}
+<h1 class="titlebar">{{ term.name }} <small>{{ taxonomy.name }}</small></h1>
+<div class="prose">
+  <ul class="dated">
+    {%- for post in posts %}
+    <li>{% if post.date %}<time datetime="{{ post.date | date(format='%Y-%m-%d') }}">{{ post.date | date(format=config.extra.twm.date_format) }}</time> {% endif %}<a href="{{ post.permalink }}">{{ post.title }}</a></li>
+    {%- endfor %}
+  </ul>
+</div>
+{%- include "partials/pager.html" %}
+<p class="info">
+  <span>"{{ taxonomy.name }}/{{ term.slug }}" {{ term.page_count }} page{{ "" if term.page_count == 1 else "s" }}</span>
+  {%- if paginator is defined %}
+  <span>{{ paginator.current_index }} of {{ paginator.number_pagers }}</span>
+  {%- endif %}
+</p>
+{% endblock content %}

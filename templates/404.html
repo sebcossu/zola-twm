@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block title %}ENOENT - {{ config.title or config.base_url }}{% endblock title %}
+
+{% block content %}
+<h1 class="titlebar">404</h1>
+<div class="prose" data-title="ENOENT">
+  <p>No such file or directory.</p>
+  <p><a href="{{ get_url(path='/', trailing_slash=true) }}">cd ~</a></p>
+</div>
+{% endblock content %}

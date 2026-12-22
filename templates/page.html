@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+
+{% block content %}
+{%- set title = page.title or page.slug %}
+<h1 class="titlebar">{{ title }}</h1>
+{%- if page.date %}
+<p class="meta">
+  <time datetime="{{ page.date | date(format='%Y-%m-%d') }}">{{ page.date | date(format=config.extra.twm.date_format) }}</time>
+  {%- if page.updated %}
+  <span>updated <time datetime="{{ page.updated | date(format='%Y-%m-%d') }}">{{ page.updated | date(format=config.extra.twm.date_format) }}</time></span>
+  {%- endif %}
+  {%- set by = page.authors | join(sep=", ") if page.authors else config.author %}
+  {%- if by %}
+  <span>{{ by }}</span>
+  {%- endif %}
+</p>
+{%- endif %}
+<div class="prose" data-title="{{ title }}">
+  {{ page.content | safe }}
+  {%- if page.taxonomies %}
+  <dl class="filed">
+    {%- for kind, terms in page.taxonomies %}
+    <dt>{{ kind | capitalize }}</dt>
+    <dd>{% for term in terms %}<a href="{{ get_taxonomy_url(kind=kind, term=term) }}">{{ term }}</a>{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+    {%- endfor %}
+  </dl>
+  {%- endif %}
+</div>
+{%- if page.date and (page.lower or page.higher) %}
+<nav class="pager" aria-label="Posts">
+  {%- if page.lower %}<a rel="prev" href="{{ page.lower.permalink }}"><span aria-hidden="true">&lt;</span> {{ page.lower.title }}</a>{% else %}<span></span>{% endif %}
+  {%- if page.higher %}<a rel="next" href="{{ page.higher.permalink }}">{{ page.higher.title }} <span aria-hidden="true">&gt;</span></a>{% else %}<span></span>{% endif %}
+</nav>
+{%- endif %}
+<p class="info"><span>"{{ page.relative_path }}" {{ page.word_count or 0 }} words</span>{% if page.reading_time %} <span>{{ page.reading_time }} min read</span>{% endif %}</p>
+{% endblock content %}

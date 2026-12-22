@@ -1,0 +1,121 @@
+{%- set twm = config.extra.twm -%}
+{%- set blog = get_section(path=twm.blog, allow_missing=true) if twm.blog else false -%}
+{%- set here = current_url or get_url(path="/", trailing_slash=true) -%}
+{%- set feed = false -%}
+{%- if config.generate_feeds -%}
+  {%- set feed = get_url(path=config.feed_filenames[0]) -%}
+{%- elif blog and blog.generate_feeds -%}
+  {%- set feed = blog.permalink ~ config.feed_filenames[0] -%}
+{%- endif -%}
+{%- set site_title = config.title or config.base_url -%}
+{%- set doc_title = site_title -%}
+{%- set doc_desc = config.description or "" -%}
+{%- if page is defined -%}
+  {%- set doc_title = (page.title or page.slug) ~ " - " ~ site_title -%}
+  {%- set doc_desc = page.description or (page.summary or page.content) | striptags | trim | truncate(length=160) -%}
+{%- elif section is defined and section.path != "/" -%}
+  {%- set doc_title = (section.title or section.path) ~ " - " ~ site_title -%}
+  {%- set doc_desc = section.description or doc_desc -%}
+{%- elif term is defined -%}
+  {%- set doc_title = term.name ~ " - " ~ site_title -%}
+{%- elif taxonomy is defined -%}
+  {%- set doc_title = (taxonomy.name | capitalize) ~ " - " ~ site_title -%}
+{%- endif -%}
+<!DOCTYPE html>
+<html lang="{{ lang }}"{% if twm.dark_default and not twm.dark_toggle %} data-theme="dark"{% endif %}>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{{ doc_title }}{% endblock title %}</title>
+  <meta name="description" content="{{ doc_desc }}">
+  {%- if config.author %}
+  <meta name="author" content="{{ config.author }}">
+  {%- endif %}
+  <meta name="color-scheme" content="{{ 'dark' if twm.dark_default else 'light' }}">
+  <meta name="theme-color" content="#22aa99">
+  {%- if twm.dark_toggle %}
+  {#- Set the theme before the first paint #}
+  <script>try{var t=localStorage.getItem("twm-theme")}catch(e){}if((t||"{{ 'dark' if twm.dark_default else 'light' }}")==="dark")document.documentElement.dataset.theme="dark"</script>
+  {%- endif %}
+  <link rel="canonical" href="{{ here }}">
+  <meta property="og:site_name" content="{{ site_title }}">
+  <meta property="og:title" content="{{ doc_title }}">
+  <meta property="og:description" content="{{ doc_desc }}">
+  <meta property="og:url" content="{{ here }}">
+  <meta property="og:type" content="{{ 'article' if page is defined and page.date else 'website' }}">
+  <link rel="icon" href="{{ get_url(path=twm.favicon) }}">
+  <link rel="preload" href="{{ get_url(path='twm/fonts/fixed-9x15.woff2') }}" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="{{ get_url(path='twm/twm.css', cachebust=true) }}">
+  {%- for css in twm.stylesheets %}
+  <link rel="stylesheet" href="{{ get_url(path=css, cachebust=true) }}">
+  {%- endfor %}
+  {%- if feed %}
+  <link rel="alternate" type="application/{{ 'atom' if 'atom' in config.feed_filenames[0] else 'rss' }}+xml" title="{{ site_title }}" href="{{ feed }}">
+  {%- endif %}
+  {%- block head %}{% endblock head %}
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="menubar">
+    <nav class="wrap" aria-label="Main">
+      <ul>
+        {%- for item in twm.menu %}
+        {%- set current = false %}
+        {%- if item.url is starting_with(pat="@/") or item.url is starting_with(pat="/") %}
+          {%- set href = get_url(path=item.url, trailing_slash=true) if item.url is ending_with(pat="/") else get_url(path=item.url) %}
+          {%- set current = (here == href) if item.url in ["/", "@/_index.md"] else (here is starting_with(pat=href)) %}
+          {%- if blog and taxonomy is defined and href == blog.permalink %}{% set current = true %}{% endif %}
+        {%- else %}
+          {%- set href = item.url %}
+        {%- endif %}
+        <li><a href="{{ href }}"{% if current %} aria-current="page"{% endif %}>{{ item.name }}</a></li>
+        {%- endfor %}
+      </ul>
+      <div class="tools">
+        {%- if twm.dark_toggle %}
+        {#- Works without JavaScript too, but the choice isn't saved #}
+        <label class="theme"><input type="checkbox" id="theme-dark" autocomplete="off"{% if twm.dark_default %} checked{% endif %}> Dark</label>
+        <script>
+          (function () {
+            var box = document.getElementById("theme-dark"), root = document.documentElement;
+            box.checked = root.dataset.theme === "dark";
+            box.addEventListener("change", function () {
+              if (box.checked) root.dataset.theme = "dark"; else delete root.dataset.theme;
+              try { localStorage.setItem("twm-theme", box.checked ? "dark" : "light"); } catch (e) {}
+            });
+          })();
+        </script>
+        {%- endif %}
+        {%- if feed %}
+        <a href="{{ feed }}">RSS</a>
+        {%- endif %}
+      </div>
+    </nav>
+  </header>
+
+  <div class="wrap screen">
+    <main id="main">
+      {%- block content %}{% endblock content %}
+    </main>
+    {%- block sidebar %}
+    {%- if twm.sidebar %}{% include "partials/sidebar.html" %}{% endif %}
+    {%- endblock sidebar %}
+  </div>
+
+  <footer class="statusbar">
+    <div class="wrap">
+      {%- block footer %}
+      <p>
+        {%- if config.author %}&copy; {{ now() | date(format="%Y") }} {{ config.author }}{% endif %}
+        {%- for link in twm.links %}{% if config.author or not loop.first %} &middot; {% endif %}<a href="{{ link.url }}" rel="me">{{ link.name }}</a>{% endfor -%}
+      </p>
+      <p>
+        {%- if twm.credits %}Made with <a href="https://www.getzola.org/">Zola</a> and <a href="https://github.com/sebcossu/zola-twm">zola-twm</a>.{% endif %}
+        {%- if twm.motto %} <span class="motto">{{ twm.motto }}</span>{% endif -%}
+      </p>
+      {%- endblock footer %}
+    </div>
+  </footer>
+</body>
+</html>

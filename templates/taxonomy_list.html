@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+
+{% block content %}
+{%- set title = taxonomy.name | capitalize %}
+<h1 class="titlebar">{{ title }}</h1>
+<div class="prose" data-title="{{ title }}">
+  <ul>
+    {%- for term in terms %}
+    <li><a href="{{ term.permalink }}">{{ term.name }}</a> ({{ term.page_count }})</li>
+    {%- endfor %}
+  </ul>
+</div>
+<p class="info"><span>"{{ taxonomy.name }}" {{ terms | length }} in all</span></p>
+{% endblock content %}

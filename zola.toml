@@ -1,0 +1,45 @@
+# Demo site
+base_url = "https://example.com"
+title = "zola-twm"
+description = "A Zola theme inspired by twm, X11's legendary window manager."
+author = "Alyssa P. Hacker"
+default_language = "en"
+
+generate_feeds = true
+feed_filenames = ["atom.xml"]
+build_search_index = true
+taxonomies = [
+    { name = "categories" },
+    { name = "tags" },
+]
+
+[search]
+index_format = "fuse_json"
+
+[markdown]
+bottom_footnotes = true
+
+[markdown.highlighting]
+light_theme = "twm-light"
+dark_theme = "twm-dark"
+extra_themes = ["highlight/twm-light.json", "highlight/twm-dark.json"]
+
+# Keep in sync with theme.toml
+[extra.twm]
+menu = [
+    { name = "Home", url = "/" },
+    { name = "Blog", url = "@/blog/_index.md" },
+    { name = "About", url = "@/about.md" },
+    { name = "Zola", url = "https://www.getzola.org/" },
+]
+links = [{ name = "GitHub", url = "https://github.com/sebcossu/zola-twm" }]
+motto = ""
+credits = true
+blog = "blog/_index.md"
+recent_posts = 7
+date_format = "%Y-%m-%d"
+sidebar = ["search", "recent", "taxonomies"]
+dark_toggle = true
+dark_default = true
+favicon = "twm/favicon.svg"
+stylesheets = []

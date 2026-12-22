@@ -1,0 +1,25 @@
+name = "zola-twm"
+description = "A Zola theme inspired by twm, X11's legendary window manager"
+license = "MIT"
+homepage = "https://github.com/sebcossu/zola-twm"
+min_version = "0.23.0"
+tags = ["blog", "retro", "terminal", "unix", "dark", "light"]
+
+[author]
+name = "Seb Cossu"
+homepage = "https://sebcossu.github.io"
+
+# See the README for the options
+[extra.twm]
+menu = [{ name = "Home", url = "/" }]
+links = []
+motto = ""
+credits = true
+blog = "blog/_index.md"
+recent_posts = 7
+date_format = "%Y-%m-%d"
+sidebar = ["search", "recent", "taxonomies"]
+dark_toggle = true
+dark_default = true
+favicon = "twm/favicon.svg"
+stylesheets = []
