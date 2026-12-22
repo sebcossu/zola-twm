@@ -2,6 +2,8 @@
 
 A Zola theme inspired by [twm](https://gitlab.freedesktop.org/xorg/app/twm), X11's legendary window manager.
 
+It supports light and dark mode.
+
 ![Screenshot](screenshot.png)
 
 ## Installation
